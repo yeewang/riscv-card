@@ -1,0 +1,154 @@
+\section*{C 2.0 \enspace Compressed Instructions}
+
+\small
+\begin{center}
+\begin{tabular}{*{16}{I}l}
+\instbit{15} &
+\instbit{14} &
+\instbit{13} &
+\multicolumn{1}{c}{\instbit{12}} &
+\instbit{11} &
+\instbit{10} &
+\instbit{9} &
+\instbit{8} &
+\instbit{7} &
+\instbit{6} &
+\instbit{5} &
+\instbit{4} &
+\instbit{3} &
+\instbit{2} &
+\instbit{1} &
+\instbit{0} \\
+\cline{1-16}
+
+\multicolumn{4}{|c|}{funct4} &
+\multicolumn{5}{c|}{rd/rs1} &
+\multicolumn{5}{c|}{rs2} &
+\multicolumn{2}{c|}{op} &
+CR-type \\
+\cline{1-16}
+
+\multicolumn{3}{|c|}{funct3} &
+\multicolumn{1}{c|}{imm} &
+\multicolumn{5}{c|}{rd/rs1} &
+\multicolumn{5}{c|}{imm} &
+\multicolumn{2}{c|}{op} &
+CI-type \\
+\cline{1-16}
+
+\multicolumn{3}{|c|}{funct3} &
+\multicolumn{6}{c|}{imm} &
+\multicolumn{5}{c|}{rs2} &
+\multicolumn{2}{c|}{op} &
+CSS-type \\
+\cline{1-16}
+
+\multicolumn{3}{|c|}{funct3} &
+\multicolumn{8}{c|}{imm} &
+\multicolumn{3}{c|}{rd'} &
+\multicolumn{2}{c|}{op} &
+CIW-type \\
+\cline{1-16}
+
+\multicolumn{3}{|c|}{funct3} &
+\multicolumn{3}{c|}{imm} &
+\multicolumn{3}{c|}{rs1'} &
+\multicolumn{2}{c|}{imm} &
+\multicolumn{3}{c|}{rd'} &
+\multicolumn{2}{c|}{op} &
+CL-type \\
+\cline{1-16}
+
+\multicolumn{3}{|c|}{funct3} &
+\multicolumn{3}{c|}{imm} &
+\multicolumn{3}{c|}{rs1'} &
+\multicolumn{2}{c|}{imm} &
+\multicolumn{3}{c|}{rs2'} &
+\multicolumn{2}{c|}{op} &
+CS-type \\
+\cline{1-16}
+
+\multicolumn{6}{|c|}{funct6} &
+\multicolumn{3}{c|}{rd'/rs1'} &
+\multicolumn{2}{c|}{funct2} &
+\multicolumn{3}{c|}{rs2'} &
+\multicolumn{2}{c|}{op} &
+CA-type \\
+\cline{1-16}
+
+\multicolumn{3}{|c|}{funct3} &
+\multicolumn{3}{c|}{imm} &
+\multicolumn{3}{c|}{rs1'} &
+\multicolumn{5}{c|}{imm} &
+\multicolumn{2}{c|}{op} &
+CB-type \\
+\cline{1-16}
+
+\multicolumn{3}{|c|}{funct3} &
+\multicolumn{11}{c|}{offset} &
+\multicolumn{2}{c|}{op} &
+CJ-type \\
+\cline{1-16}
+
+\end{tabular}
+\end{center}
+\noindent
+C allows 16- and 32-bit instructions on two-byte boundaries.
+Primed registers encode \texttt{x8--x15} or \texttt{f8--f15}.
+Below, \texttt{off} is the decoded byte offset, including implicit zero bits.
+CB arithmetic rows use [11:10] as a function field.
+\smallskip
+
+\noindent
+\begin{tabular}{T | c | T | T | T | T}
+\hline
+\rm Inst & Fmt & \rm op & \rm [15:13] & \rm Other fixed bits & \rm Equivalent operation \\ \hline
+c.addi4spn & CIW & 00 & 000 &                  & addi rd', sp, off \\
+c.fld      & CL  & 00 & 001 &                  & fld fd', off(rs1') \\
+c.lw       & CL  & 00 & 010 &                  & lw rd', off(rs1') \\
+c.flw      & CL  & 00 & 011 &                  & flw fd', off(rs1') (RV32) \\
+c.ld       & CL  & 00 & 011 &                  & ld rd', off(rs1') (RV64) \\
+c.fsd      & CS  & 00 & 101 &                  & fsd fs2', off(rs1') \\
+c.sw       & CS  & 00 & 110 &                  & sw rs2', off(rs1') \\
+c.fsw      & CS  & 00 & 111 &                  & fsw fs2', off(rs1') (RV32) \\
+c.sd       & CS  & 00 & 111 &                  & sd rs2', off(rs1') (RV64) \\ \hline
+c.nop      & CI  & 01 & 000 & [12:2]=0         & addi x0, x0, 0 \\
+c.addi     & CI  & 01 & 000 &                  & addi rd, rd, imm \\
+c.jal      & CJ  & 01 & 001 &                  & Jump to pc+off, ra=pc+2 (RV32) \\
+c.addiw    & CI  & 01 & 001 &                  & addiw rd, rd, imm (RV64) \\
+c.li       & CI  & 01 & 010 &                  & addi rd, x0, imm \\
+c.addi16sp & CI  & 01 & 011 & [11:7]=00010     & addi sp, sp, off \\
+c.lui      & CI  & 01 & 011 &                  & lui rd, sign-extended upper imm \\
+c.srli     & CB  & 01 & 100 & [11:10]=00       & srli rd', rd', shamt \\
+c.srai     & CB  & 01 & 100 & [11:10]=01       & srai rd', rd', shamt \\
+c.andi     & CB  & 01 & 100 & [11:10]=10       & andi rd', rd', imm \\
+c.sub      & CA  & 01 & 100 & [12:10]=011, [6:5]=00 & sub rd', rd', rs2' \\
+c.xor      & CA  & 01 & 100 & [12:10]=011, [6:5]=01 & xor rd', rd', rs2' \\
+c.or       & CA  & 01 & 100 & [12:10]=011, [6:5]=10 & or rd', rd', rs2' \\
+c.and      & CA  & 01 & 100 & [12:10]=011, [6:5]=11 & and rd', rd', rs2' \\
+c.subw     & CA  & 01 & 100 & [12:10]=111, [6:5]=00 & subw rd', rd', rs2' (RV64) \\
+c.addw     & CA  & 01 & 100 & [12:10]=111, [6:5]=01 & addw rd', rd', rs2' (RV64) \\
+c.j        & CJ  & 01 & 101 &                  & jal x0, off \\
+c.beqz     & CB  & 01 & 110 &                  & beq rs1', x0, off \\
+c.bnez     & CB  & 01 & 111 &                  & bne rs1', x0, off \\ \hline
+c.slli     & CI  & 10 & 000 &                  & slli rd, rd, shamt \\
+c.fldsp    & CI  & 10 & 001 &                  & fld fd, off(sp) \\
+c.lwsp     & CI  & 10 & 010 &                  & lw rd, off(sp) \\
+c.flwsp    & CI  & 10 & 011 &                  & flw fd, off(sp) (RV32) \\
+c.ldsp     & CI  & 10 & 011 &                  & ld rd, off(sp) (RV64) \\
+c.jr       & CR  & 10 & 100 & [12]=0, [6:2]=0  & jalr x0, 0(rs1) \\
+c.mv       & CR  & 10 & 100 & [12]=0           & add rd, x0, rs2 \\
+c.ebreak   & CR  & 10 & 100 & [12]=1, [11:2]=0 & ebreak \\
+c.jalr     & CR  & 10 & 100 & [12]=1, [6:2]=0  & Jump to rs1 with bit 0 cleared, ra=pc+2 \\
+c.add      & CR  & 10 & 100 & [12]=1           & add rd, rd, rs2 \\
+c.fsdsp    & CSS & 10 & 101 &                  & fsd fs2, off(sp) \\
+c.swsp     & CSS & 10 & 110 &                  & sw rs2, off(sp) \\
+c.fswsp    & CSS & 10 & 111 &                  & fsw fs2, off(sp) (RV32) \\
+c.sdsp     & CSS & 10 & 111 &                  & sd rs2, off(sp) (RV64) \\ \hline
+\end{tabular}
+
+\smallskip
+\noindent
+Compressed FP loads and stores require the corresponding F or D extension.
+On RV32, \texttt{shamt[5]=0} for standard compressed shifts.
+See the ISA manual for operand restrictions, hints and reserved encodings.

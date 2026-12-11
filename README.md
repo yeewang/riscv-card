@@ -1,6 +1,8 @@
 # RISC-V Reference Card
 
-An unofficial reference sheet for RISC-V, the free and libre instruction set from Berkeley. ([**PDF**][pdf]).
+An unofficial, print-friendly reference for the RISC-V unprivileged instruction set,
+checked against the [RISC-V Instruction Set Manual, Volume I, release 20260120][RV].
+[Updated PDF](output/pdf/riscv-card.pdf) · [Original upstream PDF][pdf]
 
 ## Compiling
 
@@ -19,10 +21,14 @@ tectonic riscv-card.tex
 
 ## What's inside?
 
-- The base 32-bit ISA (RV32I), with opcode values and C-like descriptions
-- Standard ISA extensions (currently only targeting the RVI20 standard profile)
-- Register aliases and calling conventions
-- Pseudoinstructions
+- RV32I and RV64I instruction formats, opcodes, and semantics
+- M, A, F, D, and C encodings for RV32 and RV64, including architecture-specific forms
+- Zicsr, Zifencei, and the Zicntr and Zihpm counters
+- Pseudoinstructions and integer and floating-point calling conventions
+
+See the [RVI20 profile specifications][rvi20] for mandatory and optional features.
+The [Assembly Programmer's Manual][asm] defines pseudoinstructions, and the
+[RISC-V ELF psABI][psabi] defines register usage and calling conventions.
 
 Other information from the more official reference cards not specific to the
 ISA, like the stack/heap memory layout, IEEE 754 floating-point layout, and size
@@ -37,8 +43,7 @@ When I took [CS 61C][cs61c] at UC Berkeley in 2017, we were the first semester t
 using RISC-V, and our reference card scans from our [RISC-V textbook][patterson-hennessy]
 were low-quality. I wanted a card I didn't have to squint at, so I typeset it in LaTeX.
 
-This little reference has grown well past a double-sided page, but if you still want
-the original you can print the first and last pages for the asm opcodes and calling convention.
+Print the first and last pages for a double-sided RV32I opcode and calling-convention card.
 
 ## Contributing
 
@@ -52,7 +57,6 @@ page breaks and full letter page width usage.
 
 Some ideas if you are truly motivated:
 
-- RISCV64 64-bit ISA support
 - Directly parsing the spec, banishing typos forever
 - Build system to select binary or hex instruction opcodes
 
@@ -64,12 +68,14 @@ This work is licensed under the Creative Commons [CC-BY-4.0][CC] license.
 In brief, feel free to use this for your own purposes, as long as you credit
 me, and don't restrict others. (Again, read the license for the specifics.)
 
-This work is adapted from the RISC-V Instruction Set Manual, available at
-[https://riscv.org/specifications/][RV] and licensed
-under the Creative Commons [CC-BY-4.0][CC] license.
+This work is adapted from the [RISC-V Instruction Set Manual][RV], published by
+RISC-V International under [CC BY 4.0][CC].
 
 [pdf]: https://github.com/jameslzhu/riscv-card/releases/download/latest/riscv-card.pdf
-[RV]: https://riscv.org/specifications "RISC-V spec"
+[RV]: https://docs.riscv.org/reference/isa/v20260120/unpriv/unpriv-index.html
+[rvi20]: https://docs.riscv.org/reference/rva20-rvi20-rva22/v1.0/rvi20.html
+[asm]: https://github.com/riscv-non-isa/riscv-asm-manual
+[psabi]: https://riscv-non-isa.github.io/riscv-elf-psabi-doc/
 [CC]: https://creativecommons.org/licenses/by/4.0/ "CC-BY-4.0"
 [cs61c]: https://cs61c.org/
 [patterson-hennessy]: https://www.elsevier.com/books/catalog/isbn/9780128203316

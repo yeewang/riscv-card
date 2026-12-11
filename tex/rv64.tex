@@ -1,0 +1,82 @@
+\section*{RV64I 2.1}
+\small
+\noindent
+XLEN is 64. Register shifts \texttt{sll}, \texttt{srl}, \texttt{sra} use
+\texttt{rs2[5:0]}. The immediate shifts below encode six-bit shift amounts
+in [25:20]. The \texttt{w} arithmetic and shift instructions operate on
+the low 32 bits and sign-extend the 32-bit result to XLEN.
+\smallskip
+
+\noindent
+\begin{tabular}{T | c | T | T | T | l}
+\hline
+\rm Inst & Fmt & \rm Opcode & \rm funct3 & \rm High bits & Operation \\ \hline
+slli  & I & 0010011 & 0x1 & [31:26]=0x00 & Shift left logical, six-bit immediate \\
+srli  & I & 0010011 & 0x5 & [31:26]=0x00 & Shift right logical, six-bit immediate \\
+srai  & I & 0010011 & 0x5 & [31:26]=0x10 & Shift right arithmetic, six-bit immediate \\ \hline
+addiw & I & 0011011 & 0x0 &               & Add sign-extended immediate to word \\
+slliw & I & 0011011 & 0x1 & [31:25]=0x00 & Shift word left, five-bit immediate \\
+srliw & I & 0011011 & 0x5 & [31:25]=0x00 & Shift word right logically, five-bit immediate \\
+sraiw & I & 0011011 & 0x5 & [31:25]=0x20 & Shift word right arithmetically, five-bit immediate \\
+addw  & R & 0111011 & 0x0 & [31:25]=0x00 & Add words \\
+subw  & R & 0111011 & 0x0 & [31:25]=0x20 & Subtract words \\
+sllw  & R & 0111011 & 0x1 & [31:25]=0x00 & Shift word left by \texttt{rs2[4:0]} \\
+srlw  & R & 0111011 & 0x5 & [31:25]=0x00 & Shift word right logically by \texttt{rs2[4:0]} \\
+sraw  & R & 0111011 & 0x5 & [31:25]=0x20 & Shift word right arithmetically by \texttt{rs2[4:0]} \\ \hline
+lwu   & I & 0000011 & 0x6 &               & Load and zero-extend a word \\
+ld    & I & 0000011 & 0x3 &               & Load a doubleword \\
+sd    & S & 0100011 & 0x3 &               & Store a doubleword \\ \hline
+\end{tabular}
+
+\subsection*{Zicsr 2.0 \enspace Control and Status Register Instructions}
+\noindent
+I-type, opcode \texttt{1110011}. The CSR number occupies [31:20].
+The source is \texttt{rs1} or the zero-extended five-bit \texttt{uimm} in [19:15].
+The result is the old CSR value, zero-extended to XLEN.
+\smallskip
+
+\noindent
+\begin{tabular}{T | T | T | l}
+\hline
+\rm Register form & \rm Immediate form & \rm funct3 (reg/imm) & CSR write \\ \hline
+csrrw & csrrwi & 0x1 / 0x5 & Write source \\
+csrrs & csrrsi & 0x2 / 0x6 & Set bits selected by source \\
+csrrc & csrrci & 0x3 / 0x7 & Clear bits selected by source \\ \hline
+\end{tabular}
+
+\smallskip
+\noindent
+\texttt{csrrw[i]} skips the read when \texttt{rd=x0}.
+\texttt{csrrs[i]} and \texttt{csrrc[i]} skip the write when the source
+field encodes \texttt{x0} or an immediate zero. CSR availability and access
+permissions depend on the execution environment.
+
+\subsection*{Zicntr and Zihpm 2.0 \enspace Counters}
+\noindent
+Read with \texttt{csrrs rd, csr, x0}. RV64 reads 64 bits at once. On RV32,
+read high, low, then high again, and retry if the high halves differ.
+Access may be restricted by the execution environment.
+\smallskip
+
+\noindent
+\begin{tabular}{T | T | T | l}
+\hline
+\rm CSR & \rm Low / RV64 & \rm High (RV32) & Counts \\ \hline
+cycle    & 0xC00 & 0xC80 & Processor core cycles (Zicntr) \\
+time     & 0xC01 & 0xC81 & Real-time clock ticks (Zicntr) \\
+instret  & 0xC02 & 0xC82 & Instructions retired by the hart (Zicntr) \\
+hpmcounter3--31 & 0xC03--0xC1F & 0xC83--0xC9F & Platform-defined events (Zihpm) \\ \hline
+\end{tabular}
+
+\subsection*{Zifencei 2.0 \enspace Instruction-Fetch Fence}
+\noindent
+\texttt{fence.i} encodes as \texttt{0x0000100F} (opcode \texttt{0001111},
+\texttt{funct3=0x1}). It makes stores already visible to this hart visible
+to its subsequent instruction fetches. Other harts need their own synchronization.
+
+\subsection*{ISA Names}
+\noindent
+\texttt{G} abbreviates \texttt{IMAFD\_Zicsr\_Zifencei}. For example,
+\texttt{RV64GC} adds the compressed extension to \texttt{RV64G}.
+The RVI20U32 and RVI20U64 profiles mandate the respective little-endian base ISA
+and define optional features. Check the target ISA or profile before using an extension.

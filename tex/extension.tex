@@ -1,48 +1,36 @@
-\section*{Standard Extensions}
+\section*{Integer Multiplication and Atomics}
+\small
 
-\subsection*{RV32M Multiply Extension}
-\begin{center}
-\begin{tabular}{S@{}R@{}R@{}S@{}R@{}O}
-\instbitrange{31}{25} &
-\instbitrange{24}{20} &
-\instbitrange{19}{15} &
-\instbitrange{14}{12} &
-\instbitrange{11}{7} &
-\instbitrange{6}{0} \\
+\subsection*{M 2.0 \enspace Integer Multiplication and Division}
+\noindent
+R-type, \texttt{funct7=0x01}. The shared instructions use opcode
+\texttt{0110011}. RV64-only word forms use opcode \texttt{0111011},
+take 32-bit operands and sign-extend their 32-bit results.
+\smallskip
+
+\noindent
+\begin{tabular}{T | T | T | l}
 \hline
-\multicolumn{1}{|c|}{funct7} &
-\multicolumn{1}{c|}{rs2} &
-\multicolumn{1}{c|}{rs1} &
-\multicolumn{1}{c|}{funct3} &
-\multicolumn{1}{c|}{rd} &
-\multicolumn{1}{c|}{opcode} \\
-\hline
-7 & 5 & 5 & 3 & 5 & 7 \\
+\rm Inst & \rm RV64 word form & \rm funct3 & Operation \\ \hline
+mul    & mulw  & 0x0 & Low half of product \\
+mulh   &       & 0x1 & High half of signed $\times$ signed product \\
+mulhsu &       & 0x2 & High half of signed $\times$ unsigned product \\
+mulhu  &       & 0x3 & High half of unsigned $\times$ unsigned product \\
+div    & divw  & 0x4 & Signed quotient \\
+divu   & divuw & 0x5 & Unsigned quotient \\
+rem    & remw  & 0x6 & Signed remainder \\
+remu   & remuw & 0x7 & Unsigned remainder \\ \hline
 \end{tabular}
-\begin{tabular}
-{T | l | c | T | T | T | C } \hline
-\rm Inst & Name              & FMT & \rm Opcode & \rm funct3 & \rm funct7 & \rm Description (C)     \\ \hline
-mul      & MUL               & R   & 0110011    & 0x0    & 0x01   & rd = (rs1 * rs2)[31:0]  \\
-mulh     & MUL High          & R   & 0110011    & 0x1    & 0x01   & rd = (rs1 * rs2)[63:32] \\
-mulhsu   & MUL High (S) (U)  & R   & 0110011    & 0x2    & 0x01   & rd = (rs1 * rs2)[63:32] \\
-mulhu    & MUL High (U)      & R   & 0110011    & 0x3    & 0x01   & rd = (rs1 * rs2)[63:32] \\
-div      & DIV               & R   & 0110011    & 0x4    & 0x01   & rd = rs1 / rs2          \\
-divu     & DIV (U)           & R   & 0110011    & 0x5    & 0x01   & rd = rs1 / rs2          \\
-rem      & Remainder         & R   & 0110011    & 0x6    & 0x01   & rd = rs1 \% rs2         \\
-remu     & Remainder (U)     & R   & 0110011    & 0x7    & 0x01   & rd = rs1 \% rs2         \\
-\hline
-\end{tabular}
-\end{center}
 
-\subsection*{RV32A Atomic Extension}
+\smallskip
+\noindent
+Division rounds toward zero. A nonzero signed remainder has the dividend's
+sign. Divide by zero yields an all-ones quotient and the dividend as remainder.
+Signed overflow (\texttt{MIN / -1}) yields \texttt{MIN} and remainder zero.
 
-%\begin{itemize}
-%    \item \texttt{aq}: acquire access bit -- this operation must occur before later memory ops
-%    \item \texttt{rl}: release access bit -- this operation must occur after earlier memory ops
-%\end{itemize}
-
+\subsection*{A 2.1 \enspace Atomic Instructions (Zalrsc and Zaamo)}
 \begin{center}
-\begin{tabular}{R@{}W@{}W@{}R@{}R@{}F@{}R@{}O}
+\begin{tabular}{R@{}I@{}I@{}R@{}R@{}F@{}R@{}O}
 \instbitrange{31}{27} &
 \instbit{26} &
 \instbit{25} &
@@ -64,302 +52,46 @@ remu     & Remainder (U)     & R   & 0110011    & 0x7    & 0x01   & rd = rs1 \% 
 5 & 1 & 1 & 5 & 5 & 3 & 5 & 7 \\
 \end{tabular}
 
-\begin{tabular}
-{T | l | c | T | T | T | T } \hline
-\rm Inst  & Name              & FMT   & \rm Opcode & \rm funct3 & \rm funct5 & \rm Description (C)         \\ \hline
-lr.w      & Load Reserved     & R     & 0101111    & 0x2    & 0x02   & rd = M[rs1]; reserved=1; \\
-sc.w      & Store Conditional & R     & 0101111    & 0x2    & 0x03   & \parbox[t]{2.5in}{ if (reserved) \{ M[rs1] = rs2; rd = 0; \} \\
-                                                                        else \{ rd = 1; \}; reserved=0}  \\
-amoswap.w & Atomic Swap       & R     & 0101111    & 0x2    & 0x01   & rd = M[rs1]; M[rs1] = rs2 \\
-amoadd.w  & Atomic ADD        & R     & 0101111    & 0x2    & 0x00   & rd = M[rs1]; M[rs1] = rd + rs2\\
-amoand.w  & Atomic AND        & R     & 0101111    & 0x2    & 0x0C   & rd = M[rs1]; M[rs1] = rd \& rs2\\
-amoor.w   & Atomic OR         & R     & 0101111    & 0x2    & 0x08   & rd = M[rs1]; M[rs1] = rd | rs2 \\
-amoxor.w  & Atomix XOR        & R     & 0101111    & 0x2    & 0x04   & rd = M[rs1]; M[rs1] = rd \^{} rs2\\
-amomax.w  & Atomic MAX        & R     & 0101111    & 0x2    & 0x14   & rd = M[rs1]; M[rs1] = max(rd, rs2) \\
-amomin.w  & Atomic MIN        & R     & 0101111    & 0x2    & 0x10   & rd = M[rs1]; M[rs1] = min(rd, rs2) \\
-amomaxu.w & Atomic MAX (U)    & R     & 0101111    & 0x2    & 0x1c   & rd = M[rs1]; M[rs1] = max(rd, rs2) \\
-amominu.w & Atomic MIN (U)    & R     & 0101111    & 0x2    & 0x18   & rd = M[rs1]; M[rs1] = min(rd, rs2) \\
-\hline
-\end{tabular}
 \end{center}
+\noindent
+Opcode \texttt{0101111}. Use \texttt{.w} (\texttt{funct3=0x2}) for
+32-bit memory operands or \texttt{.d} (\texttt{funct3=0x3}) for 64-bit operands
+on RV64. On RV64, \texttt{lr.w} and word AMOs sign-extend the value
+written to \texttt{rd}. Word stores and AMOs use the low 32 bits of \texttt{rs2}.
+\smallskip
 
-\pagebreak
-
-\subsection*{RV32F / D Floating-Point Extensions}
-
-\begin{center}
-\begin{tabular}{M@{}R@{}F@{}R@{}O}
-\\
-\instbitrange{31}{20} &
-\instbitrange{19}{15} &
-\instbitrange{14}{12} &
-\instbitrange{11}{7} &
-\instbitrange{6}{0} \\
+\noindent
+\begin{tabular}{T | T | l}
 \hline
-\multicolumn{1}{|c|}{imm[11:0]} &
-\multicolumn{1}{c|}{rs1} &
-\multicolumn{1}{c|}{width} &
-\multicolumn{1}{c|}{rd} &
-\multicolumn{1}{c|}{opcode} \\
-\hline
-offset[11:0] & base & W & dest & LOAD-FP \\
-\end{tabular}
-\begin{tabular}{O@{}R@{}R@{}F@{}R@{}O}
-\\
-\instbitrange{31}{25} &
-\instbitrange{24}{20} &
-\instbitrange{19}{15} &
-\instbitrange{14}{12} &
-\instbitrange{11}{7} &
-\instbitrange{6}{0} \\
-\hline
-\multicolumn{1}{|c|}{imm[11:5]} &
-\multicolumn{1}{c|}{rs2} &
-\multicolumn{1}{c|}{rs1} &
-\multicolumn{1}{c|}{width} &
-\multicolumn{1}{c|}{imm[4:0]} &
-\multicolumn{1}{c|}{opcode} \\
-\hline
-offset[11:5] & src & base & W & offset[4:0] & STORE-FP \\
+\rm Inst (word / doubleword) & \rm funct5 & Operation \\ \hline
+lr.w / lr.d           & 0x02 & Load into \texttt{rd} and establish a reservation. Encode \texttt{rs2=x0}. \\
+sc.w / sc.d           & 0x03 & Attempt reserved store. \texttt{rd=0} on success, nonzero on failure. \\ \hline
+amoswap.w / amoswap.d & 0x01 & Replace with \texttt{rs2} \\
+amoadd.w / amoadd.d   & 0x00 & Add \texttt{rs2} \\
+amoxor.w / amoxor.d   & 0x04 & Exclusive OR with \texttt{rs2} \\
+amoor.w / amoor.d     & 0x08 & OR with \texttt{rs2} \\
+amoand.w / amoand.d   & 0x0C & AND with \texttt{rs2} \\
+amomin.w / amomin.d   & 0x10 & Signed minimum with \texttt{rs2} \\
+amomax.w / amomax.d   & 0x14 & Signed maximum with \texttt{rs2} \\
+amominu.w / amominu.d & 0x18 & Unsigned minimum with \texttt{rs2} \\
+amomaxu.w / amomaxu.d & 0x1C & Unsigned maximum with \texttt{rs2} \\ \hline
 \end{tabular}
 
-\begin{tabular}{R@{}F@{}R@{}R@{}F@{}R@{}O}
-\\
-\instbitrange{31}{27} &
-\instbitrange{26}{25} &
-\instbitrange{24}{20} &
-\instbitrange{19}{15} &
-\instbitrange{14}{12} &
-\instbitrange{11}{7} &
-\instbitrange{6}{0} \\
-\hline
-\multicolumn{1}{|c|}{funct5} &
-\multicolumn{1}{c|}{fmt} &
-\multicolumn{1}{c|}{rs2} &
-\multicolumn{1}{c|}{rs1} &
-\multicolumn{1}{c|}{rm} &
-\multicolumn{1}{c|}{rd} &
-\multicolumn{1}{c|}{opcode} \\
-\hline
-FADD/FSUB & S & src2 & src1 & RM  & dest & OP-FP (R)
-\end{tabular}
-\begin{tabular}{R@{}F@{}R@{}R@{}F@{}R@{}O}
-\\
-\instbitrange{31}{27} &
-\instbitrange{26}{25} &
-\instbitrange{24}{20} &
-\instbitrange{19}{15} &
-\instbitrange{14}{12} &
-\instbitrange{11}{7} &
-\instbitrange{6}{0} \\
-\hline
-\multicolumn{1}{|c|}{rs3} &
-\multicolumn{1}{c|}{fmt} &
-\multicolumn{1}{c|}{rs2} &
-\multicolumn{1}{c|}{rs1} &
-\multicolumn{1}{c|}{rm} &
-\multicolumn{1}{c|}{rd} &
-\multicolumn{1}{c|}{opcode} \\
-\hline
-src3 & S & src2 & src1 & RM  & dest & F[N]MADD/F[N]MSUB
-\end{tabular}
+\smallskip
+\noindent
+Addresses are in \texttt{rs1}. AMOs return the old memory value in
+\texttt{rd} and atomically update memory. LR and SC require naturally aligned
+addresses. A failed SC does not write memory. Every SC clears the hart's reservation.
+\smallskip
 
-\begin{tabular}
-{T | l | c | T | T | T | T | l } \hline
-\rm Inst  & Name                    & FMT   & \rm Opcode & \rm funct3 & \rm funct5 & \rm Description (C) & \rm Note \\ \hline
-flw       & Flt Load Word           & I     &            &        &        & rd = M[rs1 + imm]    \\
-fsw       & Flt Store Word          & S     &            &        &        & M[rs1 + imm] = rs2   \\
-fmadd.s   & Flt Fused Mul-Add       & R     &            &        &        & rd = rs1 * rs2 + rs3 \\
-fmsub.s   & Flt Fused Mul-Sub       & R     &            &        &        & rd = rs1 * rs2 - rs3 \\
-fnmadd.s  & Flt Neg [Fused Mul-Add] & R     &            &        &        & rd = -(rs1 * rs2) - rs3 & [sic] \\
-fnmsub.s  & Flt Neg [Fused Mul-Sub] & R     &            &        &        & rd = -(rs1 * rs2) + rs3 & [sic] \\
-fadd.s    & Flt Add                 & R     &            &        &        & rd = rs1 + rs2       \\
-fsub.s    & Flt Sub                 & R     &            &        &        & rd = rs1 - rs2       \\
-fmul.s    & Flt Mul                 & R     &            &        &        & rd = rs1 * rs2       \\
-fdiv.s    & Flt Div                 & R     &            &        &        & rd = rs1 / rs2       \\
-fsqrt.s   & Flt Square Root         & R     &            &        &        & rd = sqrt(rs1)       \\
-fsgnj.s   & Flt Sign Injection      & *     &            &        &        & rd = abs(rs1) * sgn(rs2) \\
-fsgnjn.s  & Flt Sign Neg Injection  & *     &            &        &        & rd = abs(rs1) * -sgn(rs2) \\
-fsgnjx.s  & Flt Sign Xor Injection  & *     &            &        &        & rd = rs1 * sgn(rs2)  \\
-fmin.s    & Flt Minimum             & R     &            &        &        & rd = min(rs1, rs2)   \\
-fmax.s    & Flt Maximum             & R     &            &        &        & rd = max(rs1, rs2)   \\
-fcvt.s.w  & Flt Conv from Sign Int  & *     &            &        &        & rd = (float) rs1 \\
-fcvt.s.wu & Flt Conv from Uns Int   & *     &            &        &        & rd = (float) rs1 \\
-fcvt.w.s  & Flt Convert to Int      & *     &            &        &        & rd = (int32\_t) rs1 \\
-fcvt.wu.s & Flt Convert to Int      & *     &            &        &        & rd = (uint32\_t) rs1 \\
-fmv.x.w   & Move Float to Int       & *     &            &        &        & rd = *((int*) \&rs1) \\
-fmv.w.x   & Move Int to Float       & *     &            &        &        & rd = *((float*) \&rs1) \\
-feq.s     & Float Equality          & *     &            &        &        & rd = (rs1 == rs2) ? 1 : 0 \\
-flt.s     & Float Less Than         & *     &            &        &        & rd = (rs1 <  rs2) ? 1 : 0 \\
-fle.s     & Float Less / Equal      & *     &            &        &        & rd = (rs1 <= rs2) ? 1 : 0\\
-fclass.s  & Float Classify          & *     &            &        &        & rd = 0..9 \\
-\hline
-\end{tabular}
-\end{center}
+\noindent
+\texttt{aq} (bit 26) orders the atomic access before later accesses.
+\texttt{rl} (bit 25) orders earlier accesses before it. This ordering
+applies within the accessed address domain (memory or I/O). Use
+\texttt{lr.aq} and \texttt{sc.rl} forms (e.g.\ \texttt{lr.w.aq},
+\texttt{sc.w.rl}) for acquire and release on a sequence.
 
-\pagebreak
-
-\subsection*{RV32C Compressed Extension}
-
-\small
-\begin{center}
-\begin{tabular}
-{p{0in}p{0.05in}p{0.05in}p{0.05in}p{0.05in}p{0.05in}p{0.05in}p{0.05in}p{0.05in}p{0.05in}p{0.05in}p{0.05in}p{0.05in}p{0.05in}p{0.05in}p{0.05in}p{0.05in}l}
-%&
-%\multicolumn{1}{l}{\instbit{31}} &
-%\multicolumn{1}{r}{\instbit{27}} &
-%\instbit{26} &
-%\instbit{25} &
-%\multicolumn{1}{l}{\instbit{24}} &
-%\multicolumn{1}{r}{\instbit{20}} &
-%\instbitrange{19}{15} &
-%\instbitrange{14}{12} &
-%\instbitrange{11}{7} &
-%\instbitrange{6}{0} \\
-%\cline{2-11}
-
-&
-\instbit{15} &
-\instbit{14} &
-\instbit{13} &
-\multicolumn{1}{c}{\instbit{12}} &
-\instbit{11} &
-\instbit{10} &
-\instbit{9} &
-\instbit{8} &
-\instbit{7} &
-\instbit{6} &
-\instbit{5} &
-\instbit{4} &
-\instbit{3} &
-\instbit{2} &
-\instbit{1} &
-\instbit{0} \\
-\cline{2-17}
-
-&
-\multicolumn{4}{|c|}{funct4} &
-\multicolumn{5}{c|}{rd/rs1} &
-\multicolumn{5}{c|}{rs2} &
-\multicolumn{2}{c|}{op} &
-CR-type \\
-\cline{2-17}
-
-&
-\multicolumn{3}{|c|}{funct3} &
-\multicolumn{1}{c|}{imm} &
-\multicolumn{5}{c|}{rd/rs1} &
-\multicolumn{5}{c|}{imm} &
-\multicolumn{2}{c|}{op} &
-CI-type \\
-\cline{2-17}
-
-&
-\multicolumn{3}{|c|}{funct3} &
-\multicolumn{6}{c|}{imm} &
-\multicolumn{5}{c|}{rs2} &
-\multicolumn{2}{c|}{op} &
-CSS-type \\
-\cline{2-17}
-
-&
-\multicolumn{3}{|c|}{funct3} &
-\multicolumn{8}{c|}{imm} &
-\multicolumn{3}{c|}{rd'} &
-\multicolumn{2}{c|}{op} &
-CIW-type \\
-\cline{2-17}
-
-&
-\multicolumn{3}{|c|}{funct3} &
-\multicolumn{3}{c|}{imm} &
-\multicolumn{3}{c|}{rs1'} &
-\multicolumn{2}{c|}{imm} &
-\multicolumn{3}{c|}{rd'} &
-\multicolumn{2}{c|}{op} &
-CL-type \\
-\cline{2-17}
-
-&
-\multicolumn{3}{|c|}{funct3} &
-\multicolumn{3}{c|}{imm} &
-\multicolumn{3}{c|}{rd'/rs1'} &
-\multicolumn{2}{c|}{imm} &
-\multicolumn{3}{c|}{rs2'} &
-\multicolumn{2}{c|}{op} &
-CS-type \\
-\cline{2-17}
-
-&
-\multicolumn{3}{|c|}{funct3} &
-\multicolumn{3}{c|}{imm} &
-\multicolumn{3}{c|}{rs1'} &
-\multicolumn{5}{c|}{imm} &
-\multicolumn{2}{c|}{op} &
-CB-type \\
-\cline{2-17}
-
-&
-\multicolumn{3}{|c|}{funct3} &
-\multicolumn{11}{c|}{offset} &
-\multicolumn{2}{c|}{op} &
-CJ-type \\
-\cline{2-17}
-
-\end{tabular}
-\end{center}
-
-
-\begin{center}
-\begin{tabular}
-{T | l | c | T | T | T } \hline
-\rm Inst   & Name                    & FMT & \rm OP & \rm Funct & \rm Description          \\ \hline
-c.lwsp     & Load Word from SP       & CI  & 10     & 010       & lw rd, (4*imm)(sp)       \\
-%c.ldsp     & Load Double from SP     & CI  & 10     & 011       & ld rd, (8*imm)(sp)       \\
-%c.lqsp     & Load Quad from SP       & CI  & 10     & 001       & lq rd, (16*imm)(sp)      \\
-%c.flwsp    & Flt Load Word from SP   & CI  & 10     & 011       & flw rd, (4*imm)(sp)      \\
-%c.fldsp    & Flt Load Double from SP & CI  & 10     & 001       & flw rd, (8*imm)(sp)      \\
-c.swsp     & Store Word to SP        & CSS & 10     & 110       & sw rs2, (4*imm)(sp)      \\
-%c.sdsp     & Store Double to SP      & CSS & 10     & 111       & sd rs2, (8*imm)(sp)      \\
-%c.sqsp     & Store Quad to SP        & CSS & 10     & 101       & sq rs2, (16*imm)(sp)     \\
-%c.fswsp    & Flt Store Word to SP    & CSS & 10     & 111       & fsw rs2, (4*imm)(sp)     \\
-%c.fsdsp    & Flt Store Double to SP  & CSS & 10     & 101       & fsd rs2, (8*imm)(sp)     \\
-c.lw       & Load Word               & CL  & 00     & 010       & lw rd', (4*imm)(rs1')    \\
-%c.ld       & Load Double             & CL  & 00     & 011       & ld rd', (8*imm)(rs1')    \\
-%c.lq       & Load Quad               & CL  & 00     & 001       & lq rd', (16*imm)(rs1')   \\
-%c.flw      & Flt Load Word           & CL  & 00     & 011       & flw rd', (4*imm)(rs1')   \\
-%c.fld      & Flt Load Double         & CL  & 00     & 001       & flw rd', (8*imm)(rs1')   \\
-c.sw       & Store Word              & CS  & 00     & 110       & sw rs1', (4*imm)(rs2')    \\
-%c.sd       & Store Double            & CS  & 00     & 111       & sd rs1', (8*imm)(rs2')   \\
-%c.sq       & Store Quad              & CS  & 00     & 101       & sq rs1', (16*imm)(rs2')  \\
-%c.fsw      & Flt Store Word          & CS  & 00     & 111       & fsw rs1', (4*imm)(rs2')  \\
-%c.fsd      & Flt Store Double        & CS  & 00     & 101       & fsd rs1', (8*imm)(rs2')  \\
-c.j        & Jump                    & CJ  & 01     & 101       & jal x0, 2*offset         \\
-c.jal      & Jump And Link           & CJ  & 01     & 001       & jal ra, 2*offset         \\
-c.jr       & Jump Reg                & CR  & 10     & 1000      & jalr x0, rs1, 0          \\
-c.jalr     & Jump And Link Reg       & CR  & 10     & 1001      & jalr ra, rs1, 0          \\
-c.beqz     & Branch == 0             & CB  & 01     & 110       & beq rs', x0, 2*imm       \\
-c.bnez     & Branch != 0             & CB  & 01     & 111       & bne rs', x0, 2*imm       \\
-c.li       & Load Immediate          & CI  & 01     & 010       & addi rd, x0, imm         \\
-c.lui      & Load Upper Imm          & CI  & 01     & 011       & lui rd, imm              \\
-c.addi     & ADD Immediate           & CI  & 01     & 000       & addi rd, rd, imm         \\
-%c.addiw    & ADD Immediate Word      & CI  & 01     & 001       & addiw rd, rd, imm        \\
-c.addi16sp & ADD Imm * 16 to SP      & CI  & 01     & 011       & addi sp, sp, 16*imm      \\
-c.addi4spn & ADD Imm * 4 + SP        & CIW & 00     & 000       & addi rd', sp, 4*imm      \\
-c.slli     & Shift Left Logical Imm  & CI  & 10     & 000       & slli rd, rd, imm         \\
-c.srli     & Shift Right Logical Imm & CB  & 01     & 100x00    & srli rd', rd', imm       \\
-c.srai     & Shift Right Arith Imm   & CB  & 01     & 100x01    & srai rd', rd', imm       \\
-c.andi     & AND Imm                 & CB  & 01     & 100x10    & andi rd', rd', imm       \\
-c.mv       & MoVe                    & CR  & 10     & 1000      & add rd, x0, rs2          \\
-c.add      & ADD                     & CR  & 10     & 1001      & add rd, rd, rs2          \\
-c.and      & AND                     & CS  & 01     & 10001111  & and rd', rd', rs2'       \\
-c.or       & OR                      & CS  & 01     & 10001110  & or rd', rd', rs2'        \\
-c.xor      & XOR                     & CS  & 01     & 10001101  & xor rd', rd', rs2'       \\
-c.sub      & SUB                     & CS  & 01     & 10001100  & sub rd', rd', rs2'       \\
-%c.addw     & ADD Word                & CS  & 01     & 10011101  & addw rd', rd', rs2'      \\
-%c.subw     & SUB Word                & CS  & 01     & 10011100  & subw rd', rd', rs2'      \\
-c.nop      & No OPeration            & CI  & 01     & 000       & addi x0, x0, 0           \\
-c.ebreak   & Environment BREAK       & CR  & 10     & 1001      & ebreak                   \\
-\hline
-\end{tabular}
-\end{center}
+\clearpage
+\input{tex/floating}
+\clearpage
+\input{tex/compressed}
